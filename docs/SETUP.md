@@ -224,6 +224,7 @@ Routine は2つあり、どちらも新しいセッションで動く。
 
 - 原稿は `/tmp` などリポジトリの外に保存し、まず `go run ./cmd/queue-add -dry-run -kind ... -title ... -script ... -sources ...` で確かめてから、`SPREADSHEET_ID` を付けて本番を実行する。
 - 作業ディレクトリにリポジトリがなければ `git clone` する（Routine のセッションにはリポジトリが付いていない）。
+- 調べる前に `SPREADSHEET_ID=... go run ./cmd/queue-add -kind ... -history 7` で直近7日の同じ種類の原稿（タイトル、出典のタイトル、本文）を読み、同じ話を繰り返さない。
 - `already today's` で止まったら、何もせずに終える（`-force` は使わない）。
 - リポジトリのファイルは変更せず、commit も push もしない。
 

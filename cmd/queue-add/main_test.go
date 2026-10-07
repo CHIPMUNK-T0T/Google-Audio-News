@@ -64,6 +64,24 @@ func TestDecodeKey(t *testing.T) {
 	}
 }
 
+func TestPrintHistory(t *testing.T) {
+	items := []sheets.Item{
+		{ID: "ai_20260917_230000", Title: "old", Script: "古い"},
+		{ID: "ai_20260918_230000", Title: "first", Script: "原稿1", SourcesJSON: `[{"title":"a"},{"title":"b"}]`},
+		{ID: "econ_20260924_073000", Title: "econ", Script: "経済"},
+		{ID: "ai_20260924_230000", Title: "second", Script: " 原稿2\n", SourcesJSON: "{not json"},
+	}
+	var b strings.Builder
+	if n := printHistory(&b, items, "ai", 7, testNow); n != 2 {
+		t.Errorf("printHistory wrote %d rows, want 2", n)
+	}
+	want := "=== ai_20260924_230000 second\n原稿2\n\n" +
+		"=== ai_20260918_230000 first\nsources: a / b\n原稿1\n\n"
+	if b.String() != want {
+		t.Errorf("printHistory wrote\n%q\nwant\n%q", b.String(), want)
+	}
+}
+
 func TestTodaysItem(t *testing.T) {
 	items := []sheets.Item{
 		{Row: 2, ID: "econ_20260924_073000"},
