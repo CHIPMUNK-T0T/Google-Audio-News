@@ -23,7 +23,7 @@ type TTSProvider interface {
 
 // Config selects and configures a provider.
 type Config struct {
-	Provider string // "fish" or "google"
+	Provider string // "fish", "google" or "gemini"
 
 	FishAPIKey      string
 	FishReferenceID string
@@ -31,6 +31,10 @@ type Config struct {
 
 	GoogleLanguageCode string
 	GoogleVoiceName    string
+
+	GeminiAPIKey string
+	GeminiModel  string
+	GeminiVoice  string
 }
 
 // NewProvider returns the provider named by cfg.Provider.
@@ -50,17 +54,24 @@ func NewProvider(cfg Config) (TTSProvider, error) {
 			return nil, err
 		}
 		return p, nil
+	case "gemini":
+		p, err := NewGeminiProvider(cfg)
+		if err != nil {
+			return nil, err
+		}
+		return p, nil
 	default:
 		return nil, fmt.Errorf("unknown TTS provider: %q", cfg.Provider)
 	}
 }
 
-// synthesizeFunc converts one chunk of text into MP3 bytes.
+// synthesizeFunc converts one chunk of text into audio bytes.
 type synthesizeFunc func(ctx context.Context, text string) ([]byte, error)
 
-// generateChunked synthesizes each chunk and joins the parts into outputPath.
-// It is for APIs with a per-request input limit.
-func generateChunked(ctx context.Context, chunks []string, outputPath string, synthesize synthesizeFunc) error {
+// generateChunked synthesizes each chunk, saves the parts with the file
+// extension ext (".mp3" or ".wav", matching what synthesize returns) and joins
+// them into an MP3 at outputPath. It is for APIs with a per-request limit.
+func generateChunked(ctx context.Context, chunks []string, ext, outputPath string, synthesize synthesizeFunc) error {
 	if len(chunks) == 0 {
 		return fmt.Errorf("no text to synthesize")
 	}
@@ -77,7 +88,7 @@ func generateChunked(ctx context.Context, chunks []string, outputPath string, sy
 		if err != nil {
 			return fmt.Errorf("chunk %d/%d: %w", i+1, len(chunks), err)
 		}
-		part := filepath.Join(dir, fmt.Sprintf("part-%03d.mp3", i))
+		part := filepath.Join(dir, fmt.Sprintf("part-%03d%s", i, ext))
 		if err := os.WriteFile(part, audio, 0o600); err != nil {
 			return err
 		}

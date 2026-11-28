@@ -1,6 +1,6 @@
 // Package config loads settings from environment variables. Secrets
-// (FISH_API_KEY, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN) are injected
-// from Secret Manager by the Cloud Run job.
+// (FISH_API_KEY, GEMINI_API_KEY, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN)
+// are injected from Secret Manager by the Cloud Run job.
 package config
 
 import (
@@ -50,6 +50,9 @@ func Load() (Config, error) {
 			FishModel:          getenv("FISH_MODEL", "s2.1-pro-free"),
 			GoogleLanguageCode: os.Getenv("GOOGLE_TTS_LANGUAGE"),
 			GoogleVoiceName:    os.Getenv("GOOGLE_TTS_VOICE"),
+			GeminiAPIKey:       os.Getenv("GEMINI_API_KEY"),
+			GeminiModel:        getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts"),
+			GeminiVoice:        getenv("GEMINI_TTS_VOICE", "Kore"),
 		},
 		YouTubeClientID:     os.Getenv("YOUTUBE_CLIENT_ID"),
 		YouTubeClientSecret: os.Getenv("YOUTUBE_CLIENT_SECRET"),

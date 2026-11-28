@@ -11,7 +11,8 @@ import (
 	"strings"
 )
 
-// ConcatAudio joins MP3 files in order into a single MP3 at output.
+// ConcatAudio joins audio files of the same format (MP3 or WAV) in order
+// into a single MP3 at output.
 func ConcatAudio(ctx context.Context, inputs []string, output string) error {
 	if len(inputs) == 0 {
 		return errors.New("no audio to concatenate")
