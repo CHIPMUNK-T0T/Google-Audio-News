@@ -51,7 +51,7 @@ func NewGoogleProvider(cfg Config) (*GoogleProvider, error) {
 
 // Generate implements TTSProvider.
 func (p *GoogleProvider) Generate(ctx context.Context, text string, outputPath string) error {
-	return generateChunked(ctx, splitText(text, googleMaxChunkBytes), outputPath, p.synthesize)
+	return generateChunked(ctx, splitText(text, googleMaxChunkBytes), ".mp3", outputPath, p.synthesize)
 }
 
 func (p *GoogleProvider) synthesize(ctx context.Context, text string) ([]byte, error) {

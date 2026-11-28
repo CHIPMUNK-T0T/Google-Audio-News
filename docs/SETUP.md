@@ -246,18 +246,49 @@ gcloud run jobs update $JOB "--region=$REGION" "--update-env-vars=TTS_PROVIDER=g
 
 Chirp 3: HD は月100万字まで無料。声の一覧は Cloud Text-to-Speech のドキュメントを参照する。権限エラーが出た場合は、サービスアカウントに `roles/serviceusage.serviceUsageConsumer` を付与する。
 
+## TTS を Gemini に切り替える
+
+Gemini 3.8 Flash-Lite TTS（`gemini-3.8-flash-lite-tts`）を使う。有料で、1日2本なら月約8〜10ドル（2027年からは約16〜19ドル）。Gemini API の支払いが前払い（Prepay）の場合は、このプロジェクトが紐付いている請求先アカウントに残高を入れておく。残高が0になると、API は 402 エラーを返して止まる。
+
+1. Generative Language API を有効にする。
+
+   ```powershell
+   gcloud services enable generativelanguage.googleapis.com
+   ```
+
+2. Cloud コンソールの「API とサービス」→「認証情報」で API キーを作り、「API の制限」で Generative Language API だけに絞る。
+3. キーを Secret Manager に登録し、ジョブのサービスアカウントが読めるようにする。
+
+   ```powershell
+   Set-Content -Path secret.txt -Value 'GeminiのAPIキー' -NoNewline -Encoding ascii
+   gcloud secrets create gemini-api-key --data-file=secret.txt
+   Remove-Item secret.txt
+   gcloud secrets add-iam-policy-binding gemini-api-key "--member=serviceAccount:$SA" --role=roles/secretmanager.secretAccessor
+   ```
+
+4. Gemini に対応したイメージをビルドしてから（手順 6 の `gcloud builds submit --tag $IMAGE`）、ジョブを切り替える。
+
+   ```powershell
+   gcloud run jobs update $JOB "--region=$REGION" "--update-env-vars=TTS_PROVIDER=gemini" "--update-secrets=GEMINI_API_KEY=gemini-api-key:latest"
+   ```
+
+声は `GEMINI_TTS_VOICE` で変えられる（既定は `Kore`。一覧は Gemini API の Speech generation のドキュメントを参照）。上位モデルの `gemini-3.8-flash-tts` にする場合は `GEMINI_TTS_MODEL` を設定する（音声出力の料金は Flash-Lite の1.5倍）。
+
 ## 環境変数の一覧
 
 | 変数 | 既定値 | 説明 |
 | --- | --- | --- |
 | `SPREADSHEET_ID` | （必須） | キューのスプレッドシート ID |
 | `SHEET_NAME` | `daily_news_queue` | シート（タブ）の名前 |
-| `TTS_PROVIDER` | `fish` | `fish` または `google` |
+| `TTS_PROVIDER` | `fish` | `fish`、`google`、`gemini` のどれか |
 | `FISH_API_KEY` | — | Fish Audio の API キー（Secret） |
 | `FISH_REFERENCE_ID` | 空 | 声のモデル ID。空なら API の既定の声 |
 | `FISH_MODEL` | `s2.1-pro-free` | `model` ヘッダーに入れる値 |
 | `GOOGLE_TTS_VOICE` | `ja-JP-Chirp3-HD-Aoede` | Google の声 |
 | `GOOGLE_TTS_LANGUAGE` | `ja-JP` | Google の言語コード |
+| `GEMINI_API_KEY` | — | Gemini API の API キー（Secret） |
+| `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` | Gemini TTS のモデル |
+| `GEMINI_TTS_VOICE` | `Kore` | Gemini TTS の声（プリセットの名前） |
 | `YOUTUBE_CLIENT_ID` | （必須） | OAuth クライアント ID |
 | `YOUTUBE_CLIENT_SECRET` | （必須） | OAuth クライアントシークレット（Secret） |
 | `YOUTUBE_REFRESH_TOKEN` | （必須） | リフレッシュトークン（Secret） |
