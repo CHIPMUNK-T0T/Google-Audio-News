@@ -53,6 +53,7 @@ func Load() (Config, error) {
 			GeminiAPIKey:       os.Getenv("GEMINI_API_KEY"),
 			GeminiModel:        getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts"),
 			GeminiVoice:        getenv("GEMINI_TTS_VOICE", "Kore"),
+			GeminiStyle:        getenv("GEMINI_TTS_STYLE", "大人の色気のあるはきはきとしたナレーション"),
 		},
 		YouTubeClientID:     os.Getenv("YOUTUBE_CLIENT_ID"),
 		YouTubeClientSecret: os.Getenv("YOUTUBE_CLIENT_SECRET"),

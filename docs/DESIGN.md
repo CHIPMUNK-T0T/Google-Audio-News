@@ -62,7 +62,7 @@ type TTSProvider interface {
 
 - `internal/tts/fish.go`: Fish Audio。`net/http` で直接呼び出す。原稿全体を1リクエストで送る。ボディは `text`、`reference_id`、`format` だけ。429 と 5xx は最大4回まで再試行する。
 - `internal/tts/google.go`: Cloud TTS。5,000バイトの入力上限があるので、4,500バイトごとに分けて呼び出す。
-- `internal/tts/gemini.go`: Gemini API の Interactions API（`POST /v1beta/interactions`、API キー）。1リクエストの出力は16,384トークン（音声1秒が25トークンなので約11分）までなので、8,100バイトごとに分けて呼び出す。数字の多い4,833字（12,843バイト）の原稿で試すと2リクエストに分かれ、8,012バイト（3,072字）の回の音声は545秒で、上限の83%だった。5,000字の原稿なら2リクエストで済む。返ってくる WAV を ffmpeg で1つの MP3 にする。`store` は `false` にして、Google 側に会話を保存させない。429 と 5xx は最大4回まで再試行する。
+- `internal/tts/gemini.go`: Gemini API の Interactions API（`POST /v1beta/interactions`、API キー）。1リクエストの出力は16,384トークン（音声1秒が25トークンなので約11分）までなので、8,100バイトごとに分けて呼び出す。数字の多い4,833字（12,843バイト）の原稿で試すと2リクエストに分かれ、8,012バイト（3,072字）の回の音声は545秒で、上限の83%だった。5,000字の原稿なら2リクエストで済む。話し方の指示（`GEMINI_TTS_STYLE`）は、原稿の文字列とは別に `speech_metadata` の `style` として、どのリクエストにも同じものを付ける。返ってくる WAV を ffmpeg で1つの MP3 にする。`store` は `false` にして、Google 側に会話を保存させない。429 と 5xx は最大4回まで再試行する。
 - `TTS_PROVIDER=fish|google|gemini` で切り替える。main 側はどちらが使われているかを意識しない。
 
 ## 4. Gemini Spark との約束（出力仕様）

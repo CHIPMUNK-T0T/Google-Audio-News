@@ -92,13 +92,17 @@ func TestGeminiProviderSendsChunksAndJoinsWAV(t *testing.T) {
 			Input []struct {
 				Type    string `json:"type"`
 				Content []struct {
-					Type string `json:"type"`
-					Text string `json:"text"`
+					Type        string            `json:"type"`
+					Text        string            `json:"text"`
+					Annotations []json.RawMessage `json:"annotations"`
 				} `json:"content"`
 			} `json:"input"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decode body: %v", err)
+		}
+		if len(body.Input) == 1 && len(body.Input[0].Content) == 1 && len(body.Input[0].Content[0].Annotations) != 0 {
+			t.Errorf("annotations sent without a style: %s", body.Input[0].Content[0].Annotations)
 		}
 		if body.Model != "gemini-3.8-flash-lite-tts" {
 			t.Errorf("model = %q", body.Model)
@@ -192,16 +196,54 @@ func TestGeminiProviderRejectsBadResponses(t *testing.T) {
 	}
 }
 
+func TestGeminiProviderSendsStyle(t *testing.T) {
+	const style = "落ち着いたニュースのナレーション"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Input []struct {
+				Content []struct {
+					Text        string `json:"text"`
+					Annotations []struct {
+						Type  string `json:"type"`
+						Style string `json:"style"`
+					} `json:"annotations"`
+				} `json:"content"`
+			} `json:"input"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode body: %v", err)
+		}
+		if len(body.Input) != 1 || len(body.Input[0].Content) != 1 {
+			t.Fatalf("input = %+v", body.Input)
+		}
+		c := body.Input[0].Content[0]
+		if c.Text != "テスト。" {
+			t.Errorf("text = %q; the style must not be added to the text", c.Text)
+		}
+		if len(c.Annotations) != 1 || c.Annotations[0].Type != "speech_metadata" || c.Annotations[0].Style != style {
+			t.Errorf("annotations = %+v", c.Annotations)
+		}
+		fmt.Fprint(w, geminiAudioResponse("completed", silentWAV(240)))
+	}))
+	defer server.Close()
+
+	p, _ := NewGeminiProvider(Config{GeminiAPIKey: "key", GeminiStyle: style})
+	p.Endpoint = server.URL
+	if _, err := p.synthesize(context.Background(), "テスト。"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestNewProviderGeminiNeedsKey(t *testing.T) {
 	if p, err := NewProvider(Config{Provider: "gemini"}); err == nil || p != nil {
 		t.Fatalf("expected nil provider and error without API key, got %v, %v", p, err)
 	}
-	p, err := NewProvider(Config{Provider: "gemini", GeminiAPIKey: "key", GeminiModel: "gemini-3.8-flash-tts", GeminiVoice: "Charon"})
+	p, err := NewProvider(Config{Provider: "gemini", GeminiAPIKey: "key", GeminiModel: "gemini-3.8-flash-tts", GeminiVoice: "Charon", GeminiStyle: "calm"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	g := p.(*GeminiProvider)
-	if g.Model != "gemini-3.8-flash-tts" || g.Voice != "Charon" {
-		t.Errorf("model, voice = %q, %q", g.Model, g.Voice)
+	if g.Model != "gemini-3.8-flash-tts" || g.Voice != "Charon" || g.Style != "calm" {
+		t.Errorf("model, voice, style = %q, %q, %q", g.Model, g.Voice, g.Style)
 	}
 }
