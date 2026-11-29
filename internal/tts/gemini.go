@@ -20,10 +20,11 @@ const (
 
 	// One request may produce at most 16,384 output tokens, and audio costs
 	// 25 tokens per second, so a request yields at most about 11 minutes of
-	// audio. A 4,300-character script came back as 13 to 14 minutes of
-	// audio (about 320 characters a minute), so 8,100 bytes (about 2,700
-	// Japanese characters) is about 9 minutes, which keeps a 5,000-character
-	// script to two requests and leaves room for slower delivery.
+	// audio (655 seconds). In a test with a number-heavy 4,833-character
+	// script (12,843 bytes), the first request of 8,012 bytes (3,072
+	// characters) came back as 545 seconds of audio, 83% of that limit, and
+	// the whole script took two requests and 14 minutes. 8,100 bytes keeps a
+	// 5,000-character script to two requests.
 	geminiMaxChunkBytes = 8100
 )
 
