@@ -35,6 +35,7 @@ type Config struct {
 	GeminiAPIKey string
 	GeminiModel  string
 	GeminiVoice  string
+	GeminiStyle  string
 }
 
 // NewProvider returns the provider named by cfg.Provider.

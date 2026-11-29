@@ -35,6 +35,7 @@ type GeminiProvider struct {
 	APIKey string
 	Model  string
 	Voice  string // prebuilt voice name, e.g. Kore
+	Style  string // speaking style, e.g. a calm news narration; empty sends none
 
 	Endpoint   string
 	HTTPClient *http.Client
@@ -50,6 +51,7 @@ func NewGeminiProvider(cfg Config) (*GeminiProvider, error) {
 		APIKey:   cfg.GeminiAPIKey,
 		Model:    cfg.GeminiModel,
 		Voice:    cfg.GeminiVoice,
+		Style:    cfg.GeminiStyle,
 		Endpoint: geminiEndpoint,
 		// No client timeout; the Cloud Run task timeout bounds the request
 		// through ctx.
@@ -84,9 +86,17 @@ type geminiInput struct {
 }
 
 type geminiContent struct {
-	Type string `json:"type"`
-	Text string `json:"text,omitempty"`
-	Data string `json:"data,omitempty"`
+	Type        string             `json:"type"`
+	Text        string             `json:"text,omitempty"`
+	Data        string             `json:"data,omitempty"`
+	Annotations []geminiAnnotation `json:"annotations,omitempty"`
+}
+
+// geminiAnnotation carries the speaking style. Gemini 3.8 TTS reads the text
+// verbatim, so an instruction written into the text would be read aloud.
+type geminiAnnotation struct {
+	Type  string `json:"type"`
+	Style string `json:"style"`
 }
 
 type geminiResponseFormat struct {
@@ -112,11 +122,17 @@ type geminiResponse struct {
 
 // synthesize returns the WAV audio for one chunk.
 func (p *GeminiProvider) synthesize(ctx context.Context, text string) ([]byte, error) {
+	content := geminiContent{Type: "text", Text: text}
+	if p.Style != "" {
+		// Every chunk gets the same style so the delivery does not change
+		// where the parts are joined.
+		content.Annotations = []geminiAnnotation{{Type: "speech_metadata", Style: p.Style}}
+	}
 	body, err := json.Marshal(geminiRequest{
 		Model: p.Model,
 		Input: []geminiInput{{
 			Type:    "user_input",
-			Content: []geminiContent{{Type: "text", Text: text}},
+			Content: []geminiContent{content},
 		}},
 		// WAV is the default for unary requests; ask for it explicitly so
 		// every part can be joined by ffmpeg.
