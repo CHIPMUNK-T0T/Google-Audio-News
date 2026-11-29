@@ -272,7 +272,7 @@ Gemini 3.8 Flash-Lite TTS（`gemini-3.8-flash-lite-tts`）を使う。有料で�
    gcloud run jobs update $JOB "--region=$REGION" "--update-env-vars=TTS_PROVIDER=gemini" "--update-secrets=GEMINI_API_KEY=gemini-api-key:latest"
    ```
 
-声は `GEMINI_TTS_VOICE` で変えられる（既定は `Kore`。一覧は Gemini API の Speech generation のドキュメントを参照）。話し方は `GEMINI_TTS_STYLE` で指示する（既定は「大人の色気のあるはきはきとしたナレーション」）。Gemini 3.8 TTS は原稿を一字一句そのまま読むので、話し方の指示は原稿に書かず、この変数で渡す。上位モデルの `gemini-3.8-flash-tts` にする場合は `GEMINI_TTS_MODEL` を設定する（音声出力の料金は Flash-Lite の1.5倍）。
+声は `GEMINI_TTS_VOICE` で変えられる（既定は `Achernar`。一覧は Gemini API の Speech generation のドキュメントを参照）。話し方は `GEMINI_TTS_STYLE` で指示する（既定は「大人の色気のあるはきはきとしたナレーション」）。Gemini 3.8 TTS は原稿を一字一句そのまま読むので、話し方の指示は原稿に書かず、この変数で渡す。上位モデルの `gemini-3.8-flash-tts` にする場合は `GEMINI_TTS_MODEL` を設定する（音声出力の料金は Flash-Lite の1.5倍）。
 
 ## 環境変数の一覧
 
@@ -288,7 +288,7 @@ Gemini 3.8 Flash-Lite TTS（`gemini-3.8-flash-lite-tts`）を使う。有料で�
 | `GOOGLE_TTS_LANGUAGE` | `ja-JP` | Google の言語コード |
 | `GEMINI_API_KEY` | — | Gemini API の API キー（Secret） |
 | `GEMINI_TTS_MODEL` | `gemini-3.8-flash-lite-tts` | Gemini TTS のモデル |
-| `GEMINI_TTS_VOICE` | `Kore` | Gemini TTS の声（プリセットの名前） |
+| `GEMINI_TTS_VOICE` | `Achernar` | Gemini TTS の声（プリセットの名前） |
 | `GEMINI_TTS_STYLE` | `大人の色気のあるはきはきとしたナレーション` | Gemini TTS の話し方の指示（`speech_metadata` の `style` として送る） |
 | `YOUTUBE_CLIENT_ID` | （必須） | OAuth クライアント ID |
 | `YOUTUBE_CLIENT_SECRET` | （必須） | OAuth クライアントシークレット（Secret） |
